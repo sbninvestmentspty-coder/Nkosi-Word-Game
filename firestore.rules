@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 1000000 &&
+             data.currentLevel is int && data.currentLevel >= 1 && data.currentLevel <= 500 &&
+             data.highestLevelUnlocked is int && data.highestLevelUnlocked >= 1 && data.highestLevelUnlocked <= 500 &&
+             data.totalWordsFound is int && data.totalWordsFound >= 0 && data.totalWordsFound <= 100000 &&
+             data.totalBonusWords is int && data.totalBonusWords >= 0 && data.totalBonusWords <= 100000 &&
+             data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 10000 &&
+             (!('lastDailyDate' in data) || (data.lastDailyDate is string && data.lastDailyDate.size() <= 20)) &&
+             data.hintsUsed is int && data.hintsUsed >= 0 && data.hintsUsed <= 100000 &&
+             data.soundEnabled is bool;
+    }
+
+    function isValidLevelState(data, ownerUid) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId == ownerUid && data.userId.size() <= 128 &&
+             data.levelNumber is int && data.levelNumber >= 0 && data.levelNumber <= 500 &&
+             data.dailyChallenge is bool &&
+             data.foundWords is list && data.foundWords.size() <= 40 &&
+             (data.foundWords.size() == 0 || (data.foundWords[0] is string && data.foundWords[0].size() <= 20)) &&
+             data.bonusWords is list && data.bonusWords.size() <= 100 &&
+             (data.bonusWords.size() == 0 || (data.bonusWords[0] is string && data.bonusWords[0].size() <= 20)) &&
+             data.revealedCells is list && data.revealedCells.size() <= 80 &&
+             (data.revealedCells.size() == 0 || (data.revealedCells[0] is string && data.revealedCells[0].size() <= 20)) &&
+             data.completed is bool &&
+             data.starsEarned is int && data.starsEarned >= 0 && data.starsEarned <= 3;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'coins', 'currentLevel',
+                         'highestLevelUnlocked', 'totalWordsFound', 'totalBonusWords',
+                         'dailyStreak', 'hintsUsed', 'soundEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'coins', 'currentLevel',
+                         'highestLevelUnlocked', 'totalWordsFound', 'totalBonusWords',
+                         'dailyStreak', 'lastDailyDate', 'hintsUsed', 'soundEnabled',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'coins', 'currentLevel', 'highestLevelUnlocked',
+                         'totalWordsFound', 'totalBonusWords', 'dailyStreak', 'lastDailyDate',
+                         'hintsUsed', 'soundEnabled', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /levelStates/{levelId} {
+        allow get: if isOwner(userId) && isValidId(levelId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(levelId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'levelNumber', 'dailyChallenge', 'foundWords',
+                           'bonusWords', 'revealedCells', 'completed', 'starsEarned',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'levelNumber', 'dailyChallenge', 'foundWords',
+                           'bonusWords', 'revealedCells', 'completed', 'starsEarned',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidLevelState(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(levelId) &&
+                         isValidLevelState(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().levelNumber == existing().levelNumber &&
+                         incoming().dailyChallenge == existing().dailyChallenge &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'foundWords', 'bonusWords', 'revealedCells',
+                           'completed', 'starsEarned', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(levelId);
+      }
+    }
+  }
+}

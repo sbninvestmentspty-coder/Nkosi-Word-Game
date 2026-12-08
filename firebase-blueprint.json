@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player profile, coin balance, unlocked levels, and daily streak statistics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Earned coin balance used for letter hints."
+        },
+        "currentLevel": {
+          "type": "integer",
+          "description": "Active level number the player is currently on."
+        },
+        "highestLevelUnlocked": {
+          "type": "integer",
+          "description": "Highest level unlocked by the player."
+        },
+        "totalWordsFound": {
+          "type": "integer",
+          "description": "Cumulative board words solved."
+        },
+        "totalBonusWords": {
+          "type": "integer",
+          "description": "Cumulative extra dictionary words found."
+        },
+        "dailyStreak": {
+          "type": "integer",
+          "description": "Consecutive daily puzzle completion streak."
+        },
+        "lastDailyDate": {
+          "type": "string",
+          "description": "Optional YYYY-MM-DD date string of the last completed daily puzzle."
+        },
+        "hintsUsed": {
+          "type": "integer",
+          "description": "Cumulative hints redeemed."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether tactile chime feedback is enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "coins",
+        "currentLevel",
+        "highestLevelUnlocked",
+        "totalWordsFound",
+        "totalBonusWords",
+        "dailyStreak",
+        "hintsUsed",
+        "soundEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LevelState": {
+      "title": "LevelState",
+      "description": "Saved board progress for a campaign level or daily challenge.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "levelNumber": {
+          "type": "integer",
+          "description": "Campaign level number (1..500) or 0 for daily puzzles."
+        },
+        "dailyChallenge": {
+          "type": "boolean",
+          "description": "True if this state belongs to a daily puzzle."
+        },
+        "foundWords": {
+          "type": "array",
+          "description": "List of solved crossword board words."
+        },
+        "bonusWords": {
+          "type": "array",
+          "description": "List of valid extra words discovered on the wheel."
+        },
+        "revealedCells": {
+          "type": "array",
+          "description": "List of cell coordinate keys (row_col) revealed via hints."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "True when all crossword words in the level are solved."
+        },
+        "starsEarned": {
+          "type": "integer",
+          "description": "Rating from 0 to 3 earned upon completion."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when level state was created via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when level state was last updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "levelNumber",
+        "dailyChallenge",
+        "foundWords",
+        "bonusWords",
+        "revealedCells",
+        "completed",
+        "starsEarned",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Player profile and progression state isolated per user."
+    },
+    "/users/{userId}/levelStates/{levelId}": {
+      "schema": { "$ref": "#/entities/LevelState" },
+      "description": "Saved level and daily puzzle board states for a player."
+    }
+  }
+}

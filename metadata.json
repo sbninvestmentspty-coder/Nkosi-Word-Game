@@ -1,0 +1,6 @@
+{
+  "name": "Nkosi Words",
+  "description": "Classic word connect and crossword puzzle game with wooden letter tiles, bonus words, and daily challenges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,52 @@
+<resources>
+    <string name="app_name">Nkosi Words</string>
+
+    <string name="level_label">Level %1$d</string>
+    <string name="daily_badge_label">Daily</string>
+    <string name="coins_cd">Coin balance</string>
+    <string name="levels_cd">Open levels and daily challenge</string>
+    <string name="settings_cd">Open profile and settings</string>
+    <string name="dictionary_cd">Open word dictionary and bonus words</string>
+    <string name="shuffle_cd">Shuffle letter wheel</string>
+    <string name="hint_cd">Reveal a letter hint for 25 coins</string>
+    <string name="submit_word_cd">Submit traced word</string>
+    <string name="clear_word_cd">Clear traced letters</string>
+
+    <string name="hint_cost_label">25</string>
+    <string name="bonus_count_badge">%1$d</string>
+    <string name="swipe_prompt">Swipe or tap letters</string>
+    <string name="board_progress_label">%1$d/%2$d words</string>
+    <string name="replay_board_chip">Replay</string>
+
+    <string name="level_complete_title">Level Complete!</string>
+    <string name="final_level_complete_title">All Chapters Mastered!</string>
+    <string name="daily_complete_title">Daily Puzzle Solved!</string>
+    <string name="next_level_cta">Next Level</string>
+    <string name="play_daily_cta">Play Daily Challenge</string>
+    <string name="back_to_campaign_cta">Back to Levels</string>
+    <string name="replay_level_cta">Play Again</string>
+
+    <string name="dictionary_title">Word Dictionary</string>
+    <string name="board_words_tab">Board Words (%1$d/%2$d)</string>
+    <string name="bonus_words_tab">Bonus Words (%1$d)</string>
+    <string name="dictionary_empty_board">Connect letters on the wheel to uncover your first board word.</string>
+    <string name="dictionary_empty_bonus">Extra valid words earn +5 bonus coins each!</string>
+
+    <string name="levels_sheet_title">Chapters &amp; Daily</string>
+    <string name="levels_stars_summary">%1$d / %2$d ★</string>
+    <string name="daily_card_title">Today\'s Daily Challenge</string>
+    <string name="daily_card_subtitle">Streak: %1$d days • +50 bonus coins</string>
+    <string name="daily_completed_pill">Solved</string>
+    <string name="daily_play_pill">Play</string>
+
+    <string name="profile_sheet_title">Player Profile</string>
+    <string name="sound_effects_label">Tile Chime Sounds</string>
+    <string name="offline_saved_badge">SQLite Offline Save — Stored on this device</string>
+    <string name="reset_progress_cta">Reset Game Progress</string>
+    <string name="reset_confirm_title">Reset All Progress?</string>
+    <string name="reset_confirm_body">This will clear your solved boards, stars, streak, and reset coins back to 150.</string>
+    <string name="reset_confirm_action">Reset</string>
+    <string name="cancel_action">Cancel</string>
+    <string name="retry_cta">Retry</string>
+    <string name="loading_game">Setting up your wooden board…</string>
+</resources>
